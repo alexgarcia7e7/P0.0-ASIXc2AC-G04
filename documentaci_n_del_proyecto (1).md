@@ -1780,7 +1780,4 @@ Per completar el lliurament, cal incorporar les captures del joc de proves final
 - [Joc de proves](docs/joc-proves-final.md): automatització, contingència, monitorització, seguretat i registre de mesures.
 - [Guió de defensa](docs/defensa-projecte.md): demostració i preguntes tècniques.
 
-La revisió documental no substitueix les mesures reals ni l'observació de les competències. Cal confirmar la configuració final DNS/DHCP, repetir la restauració fallida, obtenir captures d'auditoria i rendiment, completar l'inventari i contrastar el seguiment amb ProofHub. La proposta de sessions de tancament del 15–16/12 no és activitat executada.
 
-## 17. Annex tècnic reproduïble i proves textuals
-S'amplia la definició de les proves P01–P17 amb comandes, criteris d'acceptació i sortides de text il·lustratives. No s'han executat aquestes proves durant l'ampliació: no substitueixen les evidències reals de l'apartat 15. El [document de proves detallades](docs/proves-detallades.md) explica cada cas i les limitacions de les captures disponibles. S'incorporen [models SQL, PHP, backup, DHCP i DNS](docs/referencia-laboratori.md), un script de comprovació HTTP/DNS i procediments de [monitorització](docs/monitoritzacio.md) i [contingència](docs/procediments-contingencia.md). Els models són una proposta de reproducció en laboratori, no el codi desplegat. L'estat de les proves pendents no canvia fins que se n'obtinguin resultats reals.
