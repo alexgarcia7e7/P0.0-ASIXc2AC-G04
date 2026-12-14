@@ -4,9 +4,11 @@
 
 **Infraestructura del Proyecto:** Servidores `W-NCC` (Web), `B-NCC` (Base de Datos), `R-NCC` (Router / DHCP / DNS), `F-NCC` (FTP / Git)
 
-**Periodo de Ejecución:** 14 de Octubre – 18 de Noviembre
+**Periodo de Ejecución:** 14 de octubre – 9 de diciembre de 2026 (ampliación de las sesiones documentadas).
 
-## Resumen de Direccionamiento de Red y Servidores
+> **Nota de lectura:** Las sesiones 1–11 conservan el diseño y las pruebas de las primeras fases. La arquitectura vigente se describe en el apartado 10: cuatro nodos Debian, DNS y DHCP en `gw-ncc` (.1), web en `.10`, BBDD en `.20` y FTP en `.30`. La versión final sustituye al prototipo de usuarios por la gestión de equipamientos educativos. Las fechas posteriores al 24/11 son una reconstrucción retrospectiva que debe contrastarse con el registro del grupo.
+
+## Resumen de Direccionamiento de Red y Servidores (fase inicial)
 
 | Servidor / Elemento | Nombre Host | Interfaz | Dirección IP | Función Principal | 
 | ----- | ----- | ----- | ----- | ----- | 
@@ -40,7 +42,7 @@ echo "<h1>Página de Prueba del Proyecto NCC</h1>";
 
 $db_host = "192.168.10.20";
 $db_user = "root";
-$db_pass = "1234";
+$db_pass = "<CONTRASENYA_DE_PROVA>";
 $db_name = "test_db";
 
 // Intento de conexión con mysqli
@@ -156,7 +158,7 @@ CREATE TABLE tbl_logins (
 ) ENGINE=InnoDB;
 
 -- Creación de usuario administrador de la aplicación 'becker' con privilegios remotos
-CREATE USER 'becker'@'%' IDENTIFIED BY 'Becker_Secure_Pass2026!';
+CREATE USER 'becker'@'%' IDENTIFIED BY '<CONTRASENYA_DE_PROVA>';
 GRANT ALL PRIVILEGES ON ncc_db.* TO 'becker'@'%';
 FLUSH PRIVILEGES;
 ```
@@ -219,7 +221,7 @@ Se ejecutaron consultas SQL de prueba mediante el cliente MySQL remoto desde el 
 
 ```bash
 # Prueba de conexión desde W-NCC (192.168.10.10) hacia B-NCC (192.168.10.20)
-mysql -h 192.168.10.20 -u becker -p'Becker_Secure_Pass2026!' ncc_db -e "SHOW TABLES;"
+mysql -h 192.168.10.20 -u becker -p'<CONTRASENYA_DE_PROVA>' ncc_db -e "SHOW TABLES;"
 ```
 
 **Resultado:** La conexión fue aceptada y devolvió `tbl_usuarios` y `tbl_logins` sin retrasos ni bloqueos.
@@ -243,7 +245,7 @@ Se refactorizó completamente la aplicación PHP utilizando sentencias preparada
 $host = '192.168.10.20';
 $db   = 'ncc_db';
 $user = 'becker';
-$pass = 'Becker_Secure_Pass2026!';
+$pass = '<CONTRASENYA_DE_PROVA>';
 $charset = 'utf8mb4';
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
@@ -557,6 +559,12 @@ dig @192.168.10.30 -x 192.168.10.10 +short
 | **17/11** | Documentación | Definición de SLA/SLO, KPI y scripts de validación de rendimiento HTTP, DNS y DHCP (apartado 6). | **Completado:** Criterios de rendimiento y acciones correctoras definidos. | 
 | **18/11** | Documentación | Plan de infraestructura: dimensionamiento de VMs, mapa IP, topología, DHCP/DNS, puertos y seguridad en `192.168.10.0/24` (apartado 7). | **Completado:** Inventario y direccionamiento cerrados. | 
 
+
+| **24/11** | Automatització i validació | Arrencada de serveis, recuperació amb systemd, logs, chroot i SSH. | Evidències del 24/11 al repositori. |
+| **25/11** | Manual del client | Preparació de la guia funcional i procediments d'accés. | Data aproximada, pendent de confirmar. |
+| **01/12** | Infraestructura | Consolidació a quatre nodes i actualització de DHCP/DNS. | Data aproximada, pendent de confirmar. |
+| **02/12** | B-NCC | Dataset, índexs, restriccions de xarxa i permisos SQL. | Data aproximada, pendent de confirmar. |
+| **09/12** | W-NCC / B-NCC | API asíncrona, auditoria amb IP, backup i restauració. | Data aproximada, pendent de confirmar. |
 
 # Projecte 0.0 - Sprint 2: Infraestructura TI Centralitzada (NCC)
 
@@ -882,7 +890,7 @@ En cas de corrupció de dades o fallida total del node MariaDB:
 4. Re-aplicar immediatament els permisos de mínima exposició de l'usuari `bchecker`:
 
    ```sql
-   GRANT SELECT, INSERT, UPDATE, DELETE ON mvp_db.* TO 'bchecker'@'192.168.10.10' IDENTIFIED BY 'pirineus';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON mvp_db.* TO 'bchecker'@'192.168.10.10' IDENTIFIED BY '<CONTRASENYA_BD>';
    FLUSH PRIVILEGES;
    ```
 
@@ -1163,3 +1171,574 @@ També hi han d'existir registres `PTR` inversos coherents per a `.1`, `.10`, `.
 * Els servidors han de tenir IP estàtica fora del pool DHCP per evitar conflictes.
 
 Amb això queda definit l'inventari de recursos virtualitzats, l'adreçament estàtic, el pool dinàmic i la topologia completa sota `192.168.10.0/24`.
+
+
+---
+
+# Projecte 0.0 — Fase final d'integració, validació i lliurament (RA3–RA4)
+
+Aquesta ampliació incorpora els apartats finals de la documentació del Sprint i els canvis tècnics comunicats posteriorment per l'equip. Les sessions s'organitzen en dimarts i dimecres. El 24/11 disposa d'evidències al repositori; la distribució del treball entre les altres dates és una reconstrucció orientativa pendent de confirmar amb les notes del grup o ProofHub. No s'atribueixen proves ni resultats nous a dates sense evidència.
+
+## Sessió 12: 24/11/2026 — 9. Matriu de validació tècnica i automatització
+
+### 9.1. Objectiu de la sessió
+
+Comprovar que els serveis es mantenen actius després de reiniciar la màquina, que systemd recupera els processos quan fallen i que el sistema conserva registres suficients per diagnosticar les incidències. També es comprova el confinament dels usuaris FTP i l'autenticació de Git mitjançant claus SSH.
+
+### 9.2. Automatització i contingència
+
+En aquesta fase el servidor F-NCC concentrava DNS, DHCP i FTP. La configuració de BIND9 feia servir la zona intranet.local. Les proves següents corresponen a aquella distribució i no s'han de presentar com a proves de la topologia final.
+
+Els fitxers [dhcp-override.conf](systemd/dhcp-override.conf) i [named-override.conf](systemd/named-override.conf) documenten la política de reinici automàtic de systemd. En la topologia definitiva, cal confirmar que aquesta política es manté al node gw-ncc.
+
+```bash
+systemctl is-enabled isc-dhcp-server named vsftpd ssh
+systemctl is-active isc-dhcp-server named vsftpd ssh
+systemctl show named -p Restart
+systemctl show isc-dhcp-server -p Restart
+```
+
+La prova de fallada brusca del procés s'ha de dur a terme exclusivament en una màquina de laboratori i durant una finestra de manteniment. No cal provocar una caiguda en un servei en ús per demostrar que la configuració de reinici existeix.
+
+### 9.3. Matriu de validació de l'etapa del 24/11
+
+| ID | Categoria | Node de la prova original | Procediment | Resultat documentat | Estat original |
+|---|---|---|---|---|---|
+| AUT-01 | Automatització | F-NCC | systemctl is-enabled | Serveis habilitats | Superada |
+| AUT-02 | Automatització | F-NCC | Reinici i systemctl is-active | Serveis actius sense intervenció manual | Superada |
+| CON-01 | Contingència | F-NCC | Fallada del procés named i Restart=always | Recuperació en 3 s segons la memòria | Superada |
+| CON-02 | Contingència | B-NCC | Protocol de recuperació de MariaDB | Prova derivada al node de BBDD | Pendent de resultat concret |
+| CON-03 | Contingència | F-NCC | Fallada del procés dhcpd | Recuperació automàtica | Superada |
+| MON-01 | Monitorització | F-NCC | Consulta de syslog | Registre de DHCP, SSH i DNS | Superada |
+| MON-02 | Monitorització | F-NCC | Consulta de default.log | Canal de logging DNS actiu | Superada |
+| SEG-01 | Seguretat | F-NCC / client | FTP, pwd i cd /etc | Accés fora del chroot denegat | Superada |
+| SEG-02 | Seguretat | B-NCC | SHOW GRANTS i intent d'accés a mysql | Prova derivada al node de BBDD | Pendent de resultat concret |
+| SEG-03 | Seguretat | F-NCC | Git sobre SSH | Autenticació amb clau Ed25519 | Superada |
+
+### 9.4. Evidències gràfiques i seguiment
+
+Les captures de les proves originals estan disponibles a [docs/validacion.md](docs/validacion.md):
+
+- [AUT-01 i AUT-02: persistència i arrencada](docs/validacion.md#1-proves-dautomatització).
+- [CON-01 i CON-03: recuperació de DNS i DHCP](docs/validacion.md#2-proves-de-contingència).
+- [MON-01 i MON-02: monitorització](docs/validacion.md#3-proves-de-monitorització).
+- [SEG-01 i SEG-03: seguretat FTP i SSH](docs/validacion.md#4-proves-de-seguretat).
+
+El canvi de node dels serveis de xarxa i de domini obliga a repetir les comprovacions pertinents sobre l'arquitectura definitiva. L'apartat 14 i el [joc de proves final](docs/joc-proves-final.md) recullen els criteris actualitzats.
+
+## Sessió 13: 25/11/2026 — 8. Elaboració de la documentació funcional i manual del client
+
+### 8.1. Objectiu i requisits previs
+
+El manual funcional permet que un usuari de la xarxa utilitzi els serveis sense haver de conèixer les configuracions internes dels servidors. La memòria original descrivia el prototip de registre, login i canvi de contrasenya; aquesta versió del manual s'adapta al portal definitiu d'equipaments educatius. Les funcionalitats antigues queden recollides a les sessions inicials i no formen part de la versió final.
+
+El client Windows o Linux ha d'estar connectat a la xarxa interna 192.168.10.0/24 i tenir IPv4 i DNS configurats automàticament.
+
+| Paràmetre | Valor que ha de rebre el client |
+|---|---|
+| IP | 192.168.10.100–192.168.10.200 |
+| Màscara | 255.255.255.0 |
+| Porta d'enllaç | 192.168.10.1 |
+| DNS | 192.168.10.1 |
+| Domini | ncc.cat |
+
+En Windows, consultar els paràmetres amb:
+
+```powershell
+ipconfig /all
+nslookup web.ncc.cat 192.168.10.1
+```
+
+En Linux:
+
+```bash
+ip -br a
+ip route
+dig @192.168.10.1 web.ncc.cat
+```
+
+L'objectiu del procés DHCP és inferior a dos segons, però aquest llindar s'ha de comprovar amb el joc de proves.
+
+### 8.2. Accés al portal web
+
+1. Obrir el navegador i introduir http://web.ncc.cat. També es pot accedir mitjançant http://192.168.10.10.
+2. Comprovar que es mostra el títol «Llistat d'Equipaments d'Educació de Barcelona» i l'estat de connexió amb B-NCC.
+3. Consultar els últims cinquanta equipaments disponibles.
+4. Si el navegador no pot resoldre el nom però funciona per IP, comprovar la configuració DNS.
+
+### 8.3. Alta, consulta i baixa d'equipaments
+
+Per donar d'alta un equipament, emplenar els camps del formulari superior i enviar-lo. L'aplicació envia una petició asíncrona a l'API i actualitza la informació sense recarregar tota la pàgina. Cal comprovar que el registre apareix a la taula i que el registre d'auditoria mostra una operació ALTA.
+
+Per donar de baixa un equipament, localitzar el registre correcte i prémer el botó Eliminar. Verificar que desapareix de la llista i que es genera una operació BAIXA. Durant les proves, utilitzar equipaments creats expressament per a la validació, no registres originals del dataset.
+
+La versió final permet consulta, alta i baixa. L'edició es va descartar per simplificar l'aplicació.
+
+### 8.4. Consulta del registre d'auditoria
+
+La caixa inferior del portal, «Registre d'Auditoria Automàtica», mostra els vuit últims esdeveniments de la base de dades. Cada entrada inclou l'acció, l'identificador, el nom, la IP d'origen i l'usuari SQL. Les altes es representen en verd i les baixes en vermell.
+
+Aquesta informació facilita el seguiment de les operacions. La IP correspon al client HTTP directe i no equival necessàriament a una identitat personal autenticada.
+
+### 8.5. Accés al servidor FTP
+
+El servei de fitxers es manté separat de la capa web i de dades. Es pot utilitzar FileZilla o qualsevol client FTP compatible.
+
+| Paràmetre | Configuració |
+|---|---|
+| Servidor | ftp.ncc.cat o 192.168.10.30 |
+| Port | 21 |
+| Usuari i contrasenya | Credencials facilitades per l'administrador |
+| Mode | Passiu, si està habilitat al servidor |
+
+1. Introduir les dades de connexió i establir la sessió.
+2. Seleccionar un fitxer local i transferir-lo al directori autoritzat.
+3. Descarregar-lo per comprovar que el contingut es conserva.
+4. Desconnectar en acabar.
+
+La documentació de la fase anterior indica el rang passiu 10000–10100; cal contrastar-lo amb el fitxer vsftpd.conf actual abans d'aplicar regles de firewall. El confinament chroot impedeix navegar fora de l'espai autoritzat. FTP sense TLS no xifra les credencials ni els fitxers; s'ha de limitar a la LAN del laboratori.
+
+### 8.6. Resolució d'incidències del client
+
+| Incidència | Comprovació i solució |
+|---|---|
+| El client no obté una IP del rang | Revisar connexió a la xarxa interna i activar DHCP. |
+| El portal funciona per IP però no per nom | Comprovar el DNS .1 i executar nslookup web.ncc.cat. |
+| El portal no funciona per IP | Verificar IP, màscara, ruta i estat del servei web. |
+| Una alta o baixa retorna un error | Revisar els camps, evitar repetir l'operació sense comprovar-ne el resultat i informar l'administrador. |
+| FTP no connecta | Verificar que el servidor és .30, no .10, i comprovar credencials i mode de transferència. |
+| El port 3306 no és accessible des del client | És una restricció prevista: MariaDB només accepta l'accés de l'aplicació des de W-NCC. |
+
+En comunicar una incidència, indicar hora, IP del client, servei afectat, acció realitzada i missatge d'error. No adjuntar contrasenyes.
+
+Documentació complementària: [Manual funcional del client](docs/manual-client.md).
+
+## Sessió 14: 01/12/2026 — 10. Consolidació definitiva de la infraestructura
+
+### 10.1. Justificació del canvi d'arquitectura
+
+La proposta inicial distribuïa els serveis en fins a sis màquines virtuals. El consum de memòria de l'amfitrió va motivar una reorganització en quatre nodes Debian. El gateway assumeix els serveis de DNS i DHCP, mentre que web, base de dades i fitxers mantenen els seus servidors diferenciats.
+
+Aquesta decisió redueix la quantitat de màquines a mantenir i permet concentrar els recursos en els serveis de l'aplicació. Com a contrapartida, gw-ncc es converteix en un punt únic de fallada per a la sortida a Internet, DNS i DHCP. No es tracta d'una arquitectura redundant.
+
+### 10.2. Topologia definitiva
+
+```mermaid
+flowchart TD
+    WAN[Internet] --> GW["gw-ncc · 192.168.10.1 · NAT / DNS / DHCP"]
+    GW --- LAN["Xarxa interna 192.168.10.0/24"]
+    LAN --- W["W-NCC · 192.168.10.10 · Apache / PHP"]
+    LAN --- B["B-NCC · 192.168.10.20 · MariaDB / UFW"]
+    LAN --- F["F-NCC · 192.168.10.30 · VSFTPD"]
+    LAN --- CL["Clients Windows i Linux · DHCP"]
+    W -->|TCP 3306 autoritzat| B
+```
+
+| Node | IP estàtica | Funció |
+|---|---|---|
+| gw-ncc | 192.168.10.1 | Encaminament, NAT, BIND9 i ISC DHCP |
+| W-NCC | 192.168.10.10 | Apache2, PHP mysqli i API |
+| B-NCC | 192.168.10.20 | MariaDB, UFW, auditoria i còpies de seguretat |
+| F-NCC | 192.168.10.30 | Servidor de fitxers VSFTPD |
+
+Els clients obtenen una IP del pool .100–.200, amb màscara /24, DNS i gateway .1 i domini ncc.cat. L'adreça .40 deixa de correspondre al servidor FTP de la versió final. El dimensionament de memòria i disc de l'apartat 7 pertany al disseny anterior; els recursos finals s'han de recollir amb l'inventari real de les quatre màquines.
+
+### 10.3. Router i NAT
+
+A gw-ncc, verificar que el nucli permet reenviar paquets i que la traducció d'adreces s'aplica al trànsit que surt per la interfície WAN.
+
+```bash
+ip -br a
+ip route
+sysctl net.ipv4.ip_forward
+sudo iptables -t nat -S
+sudo iptables -S FORWARD
+```
+
+El valor esperat de net.ipv4.ip_forward és 1. La regla de MASQUERADE i les regles de FORWARD s'han d'adaptar als noms reals de les interfícies, sense esborrar les regles existents. Vegeu [router/README.md](router/README.md).
+
+### 10.4. Configuració DHCP
+
+Fragment de referència de /etc/dhcp/dhcpd.conf, d'acord amb els paràmetres finals comunicats:
+
+```conf
+authoritative;
+subnet 192.168.10.0 netmask 255.255.255.0 {
+    range 192.168.10.100 192.168.10.200;
+    option routers 192.168.10.1;
+    option domain-name-servers 192.168.10.1;
+    option domain-name "ncc.cat";
+    option broadcast-address 192.168.10.255;
+}
+```
+
+A /etc/default/isc-dhcp-server cal definir la interfície LAN correcta. S'han de conservar els temps de concessió reals del servidor.
+
+```bash
+sudo dhcpd -t -cf /etc/dhcp/dhcpd.conf
+systemctl is-active isc-dhcp-server
+sudo tail -n 40 /var/lib/dhcp/dhcpd.leases
+```
+
+### 10.5. Configuració DNS
+
+BIND9 s'executa a gw-ncc. La zona directa és ncc.cat i la inversa és 10.168.192.in-addr.arpa.
+
+| Registre | Tipus | Valor |
+|---|---|---|
+| gw-ncc.ncc.cat | A | 192.168.10.1 |
+| web.ncc.cat | A | 192.168.10.10 |
+| db.ncc.cat | A | 192.168.10.20 |
+| ftp.ncc.cat | A | 192.168.10.30 |
+| 1.10.168.192.in-addr.arpa | PTR | gw-ncc.ncc.cat. |
+| 10.10.168.192.in-addr.arpa | PTR | web.ncc.cat. |
+| 20.10.168.192.in-addr.arpa | PTR | db.ncc.cat. |
+| 30.10.168.192.in-addr.arpa | PTR | ftp.ncc.cat. |
+
+```bash
+sudo named-checkconf -z
+sudo named-checkzone ncc.cat /etc/bind/db.ncc.cat
+dig @192.168.10.1 web.ncc.cat
+dig @192.168.10.1 -x 192.168.10.20
+```
+
+Els fitxers de zona complets de referència i les instruccions de comprovació es troben a [dns/configuracio-final.md](dns/configuracio-final.md). Cal limitar la recursió DNS a la xarxa autoritzada.
+
+### 10.6. Matriu definitiva de ports i accessos
+
+| Servei | Node | Port | Restricció |
+|---|---|---|---|
+| DNS | gw-ncc | TCP/UDP 53 | LAN |
+| DHCP | gw-ncc | UDP 67/68 | LAN |
+| HTTP | W-NCC | TCP 80 | LAN |
+| MariaDB | B-NCC | TCP 3306 | Només W-NCC (.10) |
+| FTP | F-NCC | TCP 21 i canals de dades | Clients LAN autoritzats |
+| SSH | Nodes administrats | TCP 22 | Administració autoritzada |
+
+No es considera HTTPS implantat sense evidència de la seva configuració. Es conserva la documentació anterior com a historial, però els fitxers que fan referència a intranet.local o a altres adreces encara s'han de sincronitzar amb els servidors reals.
+
+## Sessió 15: 02/12/2026 — 11. Desenvolupament definitiu de la base de dades
+
+### 11.1. Objectiu i origen de les dades
+
+El prototip inicial de gestió d'usuaris evoluciona cap a una aplicació de consulta i gestió d'equipaments educatius de Barcelona. La font és el dataset Equipaments d'Educació de Barcelona del portal Open Data BCN.
+
+B-NCC allotja l'esquema mvp_db amb codificació utf8mb4 i motor InnoDB. Això permet conservar els caràcters catalans i aprofitar les transaccions del motor relacional.
+
+### 11.2. Model de dades i rendiment
+
+| Objecte | Funció |
+|---|---|
+| equipaments | Taula principal amb les dades del dataset |
+| id_intern | Clau primària INT AUTO_INCREMENT |
+| idx_register_id | Índex per identificador de registre |
+| idx_district | Índex per districte |
+| idx_name | Índex per nom |
+| v_equipaments_resum | Vista per simplificar la consulta dels equipaments |
+| auditoria_equipaments | Registre de les altes i baixes |
+
+La clau interna permet identificar inequívocament cada fila encara que l'identificador extern no sigui adequat com a clau primària. Els índexs faciliten les consultes; el temps SQL inferior a 50 ms és un objectiu que s'ha de mesurar, no una garantia derivada només de l'existència dels índexs.
+
+```sql
+USE mvp_db;
+SHOW TABLES;
+SHOW CREATE TABLE equipaments;
+SHOW INDEX FROM equipaments;
+SHOW CREATE VIEW v_equipaments_resum;
+SELECT COUNT(*) FROM equipaments;
+```
+
+Per documentar les columnes, tipus i restriccions exactes de l'esquema, cal exportar la DDL real de B-NCC:
+
+```bash
+sudo mariadb-dump --no-data --triggers --routines --events mvp_db > /tmp/mvp_schema.sql
+```
+
+El fitxer bbdd/schema.sql encara és buit al repositori. No es presenta una definició completa fictícia del dataset; cal incorporar-hi l'exportació revisada del servidor.
+
+### 11.3. Restricció de l'accés a MariaDB
+
+La base de dades escolta a la xarxa interna. UFW aplica una política deny incoming i permet l'accés SSH administratiu i el port 3306 exclusivament des de 192.168.10.10.
+
+Referència de la regla de MariaDB:
+
+```bash
+sudo ufw allow from 192.168.10.10 to any port 3306 proto tcp
+sudo ufw status verbose
+sudo ss -lntp | grep 3306
+```
+
+Abans de modificar el firewall, cal verificar les regles existents i preservar l'accés administratiu. No s'ha d'habilitar una regla general que obri 3306 a tota la LAN.
+
+El compte d'aplicació és bchecker@192.168.10.10. Els permisos comunicats són SELECT, INSERT, UPDATE i DELETE sobre mvp_db.*. La contrasenya no es reprodueix en aquesta ampliació.
+
+```sql
+SHOW GRANTS FOR 'bchecker'@'192.168.10.10';
+```
+
+Des de W-NCC, comprovar la connexió:
+
+```bash
+mariadb -h 192.168.10.20 -u bchecker -p mvp_db
+```
+
+Des d'un client Windows de la LAN:
+
+```powershell
+Test-NetConnection -ComputerName 192.168.10.20 -Port 3306
+```
+
+Resultat esperat al client: TcpTestSucceeded False. La captura del resultat final resta pendent d'incorporar.
+
+### 11.4. Estructura de l'auditoria
+
+| Camp | Significat |
+|---|---|
+| id_log | Clau primària del registre |
+| accio | ENUM('ALTA','BAIXA') |
+| register_id | Identificador de l'equipament |
+| nom_equipament | Nom de l'equipament |
+| usuari_bd | Usuari de connexió SQL |
+| ip_origen | VARCHAR(45), compatible amb adreces IPv4 i IPv6 |
+| data_registre | TIMESTAMP de l'operació |
+
+Els triggers trg_audit_insert i trg_audit_delete s'executen després d'un INSERT o DELETE a equipaments. En registren el tipus d'operació, l'usuari SQL amb USER() i l'adreça facilitada per PHP amb IFNULL(@client_ip, 'Local/CLI').
+
+```sql
+SHOW CREATE TABLE auditoria_equipaments;
+SHOW TRIGGERS FROM mvp_db;
+SHOW CREATE TRIGGER mvp_db.trg_audit_insert;
+SHOW CREATE TRIGGER mvp_db.trg_audit_delete;
+```
+
+Els triggers registren automàticament les operacions. No obstant això, els permisos actuals de bchecker sobre tot l'esquema permeten modificar o eliminar files d'auditoria. Per considerar-la protegida contra modificacions de l'aplicació, caldria restringir els privilegis per taula i verificar el DEFINER dels triggers. Aquesta millora es proposa, no es presenta com a implantada.
+
+## Sessió 16: 09/12/2026 — 12. Desenvolupament de l'aplicació web definitiva
+
+### 12.1. Arquitectura de l'aplicació
+
+W-NCC utilitza Apache2 i PHP amb l'extensió mysqli. La ruta de desplegament és /var/www/html/. Els fitxers PHP comunicats tenen permisos 644 i propietari www-data:www-data. Com a millora de seguretat, convé que el procés web no pugui modificar el seu propi codi i que les credencials es conservin fora del directori públic.
+
+| Fitxer | Responsabilitat |
+|---|---|
+| index.php | Interfície, formulari d'alta, taula d'equipaments i registre d'auditoria |
+| api.php | Recepció de peticions, sentències preparades, operacions SQL i resposta JSON |
+
+### 12.2. Peticions asíncrones i comunicació amb MariaDB
+
+El navegador envia peticions amb fetch. L'API diferencia les operacions mitjançant action add o delete. La connexió SQL es realitza exclusivament des de W-NCC cap a B-NCC pel port 3306.
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant W as W-NCC / API
+    participant B as B-NCC / MariaDB
+    C->>W: fetch / JSON (add o delete)
+    W->>B: SET @client_ip
+    W->>B: INSERT o DELETE preparat
+    B->>B: Trigger i registre d'auditoria
+    W->>B: Consulta dels últims 8 logs
+    B-->>W: Resultats
+    W-->>C: Resposta JSON
+    C->>C: Actualització de la interfície
+```
+
+Les sentències preparades separen les dades de la instrucció SQL i redueixen el risc d'injecció. L'API ha de validar els camps i retornar els errors de manera controlada, sense mostrar credencials ni missatges SQL interns al navegador.
+
+### 12.3. Resolució de la incidència de traçabilitat IP
+
+Inicialment, una connexió de MariaDB des de l'aplicació només permet identificar la màquina web com a origen de la connexió SQL. Per registrar la IP del client que fa la petició HTTP, PHP recupera REMOTE_ADDR i la trasllada a una variable de sessió SQL.
+
+Fragment il·lustratiu del mecanisme comunicat, no una còpia del fitxer api.php real:
+
+```php
+$clientIp = $_SERVER['REMOTE_ADDR'] ?? null;
+$stmt = $conn->prepare('SET @client_ip = ?');
+$stmt->bind_param('s', $clientIp);
+$stmt->execute();
+$stmt->close();
+// Executar la mutació preparada a la mateixa connexió.
+```
+
+El trigger pot llegir aquesta variable durant l'operació. És important que s'estableixi abans de cada mutació i en la mateixa connexió de MariaDB. No s'utilitzen capçaleres arbitràries enviades pel navegador per decidir la IP. Si l'aplicació s'instal·lés darrere d'un proxy, caldria revisar com s'identifica el client.
+
+### 12.4. Comprovació de l'aplicació
+
+```bash
+sudo apache2ctl configtest
+systemctl is-active apache2
+php -m | grep mysqli
+php -l /var/www/html/index.php
+php -l /var/www/html/api.php
+```
+
+Des d'un client, crear un equipament de prova, eliminar-lo i comparar l'adreça del client amb el resultat de la consulta següent a B-NCC:
+
+```sql
+SELECT id_log, accio, register_id, nom_equipament,
+       usuari_bd, ip_origen, data_registre
+FROM auditoria_equipaments
+ORDER BY id_log DESC
+LIMIT 8;
+```
+
+El funcionament del portal i dels triggers ha estat comunicat per l'equip; falta incorporar la captura final i el codi real sanejat. El fitxer web/index.php que hi ha al repositori correspon encara al MVP de prova i web/api.php no està versionat.
+
+## 13. Automatització de còpies de seguretat i recuperació
+
+Aquest treball s'inclou en la fase final de la sessió 16; la data exacta de cada operació no està acreditada.
+
+### 13.1. Objectius de contingència
+
+Es defineix un RTO inferior a trenta minuts per a B-NCC. El backup diari permet un RPO nominal de fins a vint-i-quatre hores, condicionat a l'èxit de les còpies. No s'ha acreditat recuperació a un instant concret amb binlogs ni còpia fora del node.
+
+### 13.2. Script i configuració operativa
+
+L'script /usr/local/sbin/backup_mariadb.sh té permisos 750 i crea un fitxer comprimit a /var/backups/mariadb/ amb la data i hora de la còpia. Registra el resultat a /var/log/mariadb_backup.log.
+
+El procediment comunicat utilitza:
+
+```bash
+mysqldump --single-transaction --triggers --routines --events mvp_db | gzip > "$FILE"
+```
+
+L'opció --single-transaction permet obtenir una instantània consistent de les taules InnoDB sense bloquejar-les durant el volcat normal. Cal evitar canvis DDL concurrents durant la còpia. Els triggers, rutines i esdeveniments es preserven amb les opcions indicades.
+
+La comprovació original verifica que el fitxer no estigui buit i la retenció es basa en:
+
+```bash
+find /var/backups/mariadb -type f -name "mvp_db_*.sql.gz" -mtime +7 -delete
+```
+
+La semàntica de -mtime +7 es basa en períodes complets de 24 hores arrodonits i no equival exactament a 168 hores.
+
+### 13.3. Programació automàtica
+
+El crontab de root conté la programació diària a les 02:00:
+
+```cron
+0 2 * * * /usr/local/sbin/backup_mariadb.sh
+```
+
+Comprovacions:
+
+```bash
+sudo crontab -l
+sudo ls -lh /var/backups/mariadb/
+sudo tail -n 30 /var/log/mariadb_backup.log
+```
+
+### 13.4. Integritat i restauració
+
+Comprovar l'existència del fitxer i la seva integritat gzip abans d'importar-lo. Executar la prova preferentment en una VM aïllada amb l'esquema mvp_db creat i sense substituir les dades actives. Cal revisar els DEFINER i els comptes necessaris per als triggers.
+
+En una consola Bash amb els permisos necessaris:
+
+```bash
+LATEST_BACKUP=$(ls -t /var/backups/mariadb/mvp_db_*.sql.gz | head -n 1)
+gzip -t "$LATEST_BACKUP"
+set -o pipefail
+time (gunzip -c "$LATEST_BACKUP" | mariadb mvp_db)
+mariadb mvp_db -e 'SHOW TABLES; SHOW TRIGGERS; SELECT COUNT(*) FROM equipaments;'
+```
+
+Segons el resultat comunicat per l'equip, la importació es va completar en menys de dos segons i es van comprovar els registres i triggers. Aquesta dada correspon al temps d'importació, no necessàriament al temps complet de recuperació de tot el servei. Cal conservar la sortida de time i la validació funcional posterior.
+
+### 13.5. Millores proposades
+
+- Activar pipefail a l'script per detectar errors a mysqldump.
+- Executar gzip -t i publicar la còpia només després de verificar-la.
+- Utilitzar un fitxer temporal i un nom definitiu després de completar la còpia.
+- Conservar una còpia en un emmagatzematge independent de B-NCC.
+- Verificar periòdicament que es pot restaurar l'esquema i que l'aplicació torna a funcionar.
+
+Aquestes millores no es presenten com a canvis ja desplegats. La documentació complementària és [bbdd/auditoria-backup.md](bbdd/auditoria-backup.md).
+
+## 14. Conclusions, joc de proves i valoració final del projecte
+
+### 14.1. Joc de proves de la infraestructura consolidada
+
+| ID | Prova | Criteri d'acceptació | Estat de l'evidència final |
+|---|---|---|---|
+| P01 | Configuració DHCP del client | IP .100–.200, màscara /24, DNS i GW .1 | Pendent de captura |
+| P02 | Temps de resposta HTTP | HTTP 200 i temps total inferior a 200 ms | Pendent de mesura |
+| P03 | DNS directe i invers | Registre correcte i inferior a 50 ms | Pendent de mesura |
+| P04 | Negociació DHCP DORA | Discover–ACK inferior a 2 s | Pendent de mesura |
+| P05 | Consulta SQL | Connexió des de W-NCC i consulta inferior a 50 ms | Pendent de mesura |
+| P06 | Bloqueig MariaDB des de clients | TcpTestSucceeded False | Pendent de captura |
+| P07 | Alta i baixa d'equipaments | Dos registres d'auditoria amb IP correcta | Funcionament comunicat; captura pendent |
+| P08 | Cron i còpia diària | Execució programada, còpia vàlida i log | Configuració comunicada |
+| P09 | Restauració de MariaDB | RTO inferior a 30 min, dades i triggers operatius | Importació inferior a 2 s comunicada |
+| P10 | Transferència FTP | Pujada i baixada correctes; chroot | Evidència anterior; repetir si escau |
+| P11 | Persistència dels serveis | Serveis habilitats i actius als nodes corresponents | Evidència anterior; repetir |
+| P12 | NAT i sortida exterior | Client amb accés exterior a través del gateway | Pendent de captura |
+
+Comandes per recollir les mètriques HTTP i DNS des del client Linux:
+
+```bash
+curl -sS -o /dev/null -w 'HTTP=%{http_code} total=%{time_total} TTFB=%{time_starttransfer}\n' http://web.ncc.cat/index.php
+dig @192.168.10.1 web.ncc.cat
+dig @192.168.10.1 -x 192.168.10.30
+```
+
+El valor time_total de curl és el que es compara amb l'objectiu de 0,200 segons. El TTFB és una mètrica diferent. Per DHCP, cal capturar els paquets Discover i ACK i comparar-ne les marques temporals; el fitxer de concessions acredita l'assignació, però no el temps DORA.
+
+```bash
+# A gw-ncc: substituir INTERFICIE_LAN pel nom real.
+sudo tcpdump -ni INTERFICIE_LAN -tttt 'udp port 67 or udp port 68'
+```
+
+El compromís de disponibilitat del 99,9% és un objectiu de servei. No es pot acreditar amb una única sessió de proves ni amb la recuperació automàtica d'un procés.
+
+### 14.2. Incidències i resolucions
+
+| Incidència | Decisió o resolució |
+|---|---|
+| Consum de RAM de les màquines virtuals | Consolidació de sis a quatre nodes i integració de DHCP/DNS al gateway |
+| Dificultats de connexió inicial a MariaDB | Configuració de l'escolta, restricció del compte per host i firewall |
+| Errors de DHCP i resolució DNS | Revisió de la interfície LAN, configuració de zones i paràmetres entregats als clients |
+| IP de la màquina web en lloc de la del client | Variable SQL @client_ip establerta des de PHP abans de la mutació |
+| Escriptura de fitxers de configuració protegits | Ús de sudo tee en lloc de redireccions executades per un usuari sense permisos |
+| Risc de pèrdua de dades | Backup diari comprimit i prova de restauració |
+| Diferències entre Git i el desplegament | Identificació de les versions històriques i preparació de la documentació final |
+
+En el cas dels fitxers protegits, la redirecció de la shell s'executa amb els permisos de l'usuari que invoca l'ordre. Quan sigui necessari escriure un fitxer del sistema, es pot utilitzar sudo tee després de revisar el contingut i fer una còpia del fitxer original.
+
+### 14.3. Organització i seguiment a ProofHub
+
+El flux Kanban utilitzat pel grup contempla Pendents backlog, Assignades sprint, En curs, Pendents de Revisió i Finalitzades. Per tancar les tasques, cal associar-hi la documentació, els resultats i les captures corresponents. Les dates reconstruïdes en aquesta memòria s'han de contrastar amb el tauler i amb els membres del grup. No s'ha modificat ProofHub des d'aquesta edició documental.
+
+### 14.4. Correspondència orientativa amb RA1–RA4
+
+| Resultat d'aprenentatge | Documentació i evidències |
+|---|---|
+| RA1 | Definició del problema, estudi de mercat i justificació tècnica (apartats 1–3) |
+| RA2 | Prevenció de riscos, contingència, mètriques SLO/SLA i planificació (apartats 4–7 i 13) |
+| RA3 | Arquitectura, configuració dels serveis, base de dades, aplicació i manuals (apartats 8 i 10–12) |
+| RA4 | Validació, incidències, manual funcional, resultats i conclusions (apartats 8, 9 i 14) |
+
+La correspondència és orientativa i s'ha de contrastar amb els indicadors concrets de la rúbrica oficial. La qualificació EXPERT no es dona per assolida mentre faltin evidències exigides.
+
+### 14.5. Valoració final
+
+El projecte evoluciona des d'una primera prova de connexió web–base de dades fins a una infraestructura amb quatre servidors, configuració automàtica dels clients, gestió d'equipaments educatius, restricció d'accés a MariaDB i registre automàtic de les altes i baixes.
+
+La consolidació redueix el nombre de màquines i facilita la gestió dels recursos disponibles. L'ús de triggers separa el registre d'auditoria de la lògica de la interfície. El backup programat incorpora un mecanisme de recuperació de les dades.
+
+Les limitacions que cal considerar són la dependència del gateway, l'absència de redundància, el trànsit HTTP/FTP sense xifrat, els privilegis d'auditoria millorables i l'existència de fitxers de configuració antics al repositori.
+
+Per completar el lliurament, cal incorporar les captures del joc de proves final, exportar la DDL real, versionar l'API i l'script de backup sense secrets, sincronitzar les configuracions de xarxa i revisar el tauler de tasques.
+
+### 14.6. Documentació tècnica complementària
+
+- [Manual tècnic de l'administrador](docs/administracio.md)
+- [Manual funcional del client](docs/manual-client.md)
+- [Validació original amb captures](docs/validacion.md)
+- [Joc de proves final](docs/joc-proves-final.md)
+- [Bitàcora final](docs/bitacora-final.md)
+- [Router i NAT](router/README.md)
+- [DHCP definitiu](dhcp/configuracio-final.md)
+- [DNS definitiu](dns/configuracio-final.md)
+- [Base de dades, auditoria i còpies](bbdd/auditoria-backup.md)
+- [Aplicació web definitiva](web/aplicacio-final.md)
+
