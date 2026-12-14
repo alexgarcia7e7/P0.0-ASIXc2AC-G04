@@ -1772,3 +1772,18 @@ Per completar el lliurament, cal incorporar les captures del joc de proves final
 ![Intent de restauració amb errors de permisos](bbdd/img/2026-12-09-restauracio-error-permisos.png)
 
 Les captures corroboren el funcionament parcial dels serveis, però no la migració definitiva de DNS i DHCP a gw-ncc ni una restauració correcta. La memòria manté l'arquitectura comunicada com a estat a verificar amb noves evidències. La captura de l'API no s'ha publicat perquè mostra una contrasenya en clar.
+
+## 16. Revisió de la rúbrica SP2 i pla de tancament
+
+La rúbrica M17 assigna RA1 10%, RA2 50%, RA3 20% i RA4 20%. Les valoracions visibles destaquen l'estudi de mercat i tecnologies, però indiquen mancances en planificació, rendiment/disponibilitat, seguiment i manuals. Per reforçar aquests apartats s'afegeixen els documents següents:
+
+- [Matriu de correspondència amb la rúbrica](docs/matriu-rubrica.md): criteris, pesos i evidències.
+- [Pla de projecte, recursos i logística](docs/pla-projecte.md): cronograma, capacitat proposada, inventari pendent i responsabilitats a confirmar.
+- [Control de tasques](docs/seguiment-tasques.md): relació entre tasques i evidències, procés ProofHub.
+- [Pla de prevenció](docs/pla-prevencio.md): mesures, responsables per rol i recursos.
+- [Fonts tècniques](docs/fonts-tecniques.md): referències oficials a contrastar.
+- [Manual client](docs/manual-client.md) i [administrador](docs/administracio.md): instal·lació, dependències i manteniment.
+- [Joc de proves](docs/joc-proves-final.md): automatització, contingència, monitorització, seguretat i registre de mesures.
+- [Guió de defensa](docs/defensa-projecte.md): demostració i preguntes tècniques.
+
+La revisió documental no substitueix les mesures reals ni l'observació de les competències. Cal confirmar la configuració final DNS/DHCP, repetir la restauració fallida, obtenir captures d'auditoria i rendiment, completar l'inventari i contrastar el seguiment amb ProofHub. La proposta de sessions de tancament del 15–16/12 no és activitat executada.

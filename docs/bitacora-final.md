@@ -44,3 +44,6 @@ La separació web, BBDD i FTP facilita manteniment i limita l'accés directe a M
 ## Actualització a partir de captures
 
 El 24/11 hi ha evidència de l'edició d'api.php (exclosa de Git per credencial visible). El 09/12 es documenten renovació DHCP, DNS i FTP amb intranet.local, portal web, bloqueig de 3306 i backup de 256K. L'intent de restauració falla per permisos. Això acredita activitat en aquestes dates, no la data exacta de cada canvi de topologia. [Evidències](evidencies-captures.md).
+
+## Revisió documental del 14/12
+S'incorpora la matriu de la rúbrica, el pla de recursos, el pla preventiu, la guia de defensa i el registre de seguiment. És una actualització de documentació, no una sessió de classe ni evidència d'execució de les proves pendents. Vegeu [pla de tancament](pla-projecte.md) i [seguiment](seguiment-tasques.md).

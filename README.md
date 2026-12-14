@@ -31,3 +31,11 @@ LAN 192.168.10.0/24 · Domini ncc.cat · DHCP .100–.200.
 - [FTP](ftp/README.md) · [SSH](ssh/README.md) · [systemd](systemd/)
 
 Els resultats comunicats per l'equip es distingeixen de les proves pendents d'evidència. No es publiquen credencials noves. Cal revisar i rotar les credencials que hagin aparegut en fitxers o commits antics.
+
+## Revisió de la rúbrica SP2
+- [Matriu de criteris RA1–RA4](docs/matriu-rubrica.md)
+- [Pla de projecte i recursos](docs/pla-projecte.md)
+- [Seguiment de tasques i ProofHub](docs/seguiment-tasques.md)
+- [Pla de prevenció](docs/pla-prevencio.md)
+- [Fonts tècniques](docs/fonts-tecniques.md)
+- [Guió de defensa](docs/defensa-projecte.md)
