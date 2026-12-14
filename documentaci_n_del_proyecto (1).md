@@ -1771,9 +1771,6 @@ Per completar el lliurament, cal incorporar les captures del joc de proves final
 
 ![Intent de restauració amb errors de permisos](bbdd/img/2026-12-09-restauracio-error-permisos.png)
 
-Les captures corroboren el funcionament parcial dels serveis, però no la migració definitiva de DNS i DHCP a gw-ncc ni una restauració correcta. La memòria manté l'arquitectura comunicada com a estat a verificar amb noves evidències. La captura de l'API no s'ha publicat perquè mostra una contrasenya en clar.
-
-
 - [Matriu de correspondència amb la rúbrica](docs/matriu-rubrica.md): criteris, pesos i evidències.
 - [Pla de projecte, recursos i logística](docs/pla-projecte.md): cronograma, capacitat proposada, inventari pendent i responsabilitats a confirmar.
 - [Control de tasques](docs/seguiment-tasques.md): relació entre tasques i evidències, procés ProofHub.
