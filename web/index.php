@@ -3,7 +3,7 @@ mysqli_report(MYSQLI_REPORT_OFF);
 
 $host = "192.168.10.20";
 $user = "bchecker";
-$pass = "pirineus";
+$pass = getenv('NCC_DB_PASSWORD');
 $db   = "mvp_db";
 
 $conn = @new mysqli($host, $user, $pass, $db);

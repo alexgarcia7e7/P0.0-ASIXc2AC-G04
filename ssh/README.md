@@ -2,7 +2,7 @@
 
 Servicio de administración remota en **`F-NCC`** (`192.168.10.30`) endurecido (*hardening*) para permitir únicamente autenticación criptográfica por clave pública.
 
-* **Archivo de configuración:** [`sshd_config`](sshd_config)
+* **Archivo de configuración:** `/etc/ssh/sshd_config` (fitxer real pendent d'exportar al repositori)
 
 ## Medidas de *Hardening* aplicadas
 

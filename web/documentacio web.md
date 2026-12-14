@@ -29,7 +29,7 @@ Intranet Zone (172.22.10.0/24): Zona segura. Alberga el servidor de base de dade
 
 Regla de firewall: S'ha de permetre el tràfic des de la DMZ cap a la Intranet específicament pel Port 3306 (SQL).
 
-![Diagrama de Arquitectura de Red y Sistemas](./img/Diagrama-de-Arquitectura-de-Red-y-Sistemas.png)
+![Diagrama de Arquitectura de Red y Sistemas](./img/%20Diagrama-de-Arquitectura-de-Red-y-Sistemas.png)
 
 Nota de laboratori: Tot i que el diagrama teòric mostra la xarxa 172.22.x.x, les adreces IP utilitzades a les comandes d'execució d'aquest document pertanyen a la xarxa 192.168.10.0/24 degut a la configuració de l'entorn de proves (IsardVDI).
 

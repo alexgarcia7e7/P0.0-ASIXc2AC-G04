@@ -11,6 +11,14 @@ Infraestructura NCC de quatre nodes Debian i dos clients de prova. Aquesta porta
 
 LAN 192.168.10.0/24 · Domini ncc.cat · DHCP .100–.200.
 
+## Com començar
+
+- [Resum executiu](docs/resum-executiu.md)
+- [Guia ràpida de lliurament i demostració](docs/guia-lliurament.md)
+- [Inventari tècnic](docs/inventari-tecnic.md)
+
+![Arquitectura de destinació](docs/arquitectura-final.svg)
+
 ## Documentació de lliurament
 
 - [Manual tècnic i arquitectura final](docs/administracio.md)
@@ -18,7 +26,7 @@ LAN 192.168.10.0/24 · Domini ncc.cat · DHCP .100–.200.
 - [Joc de proves final i RA1–RA4](docs/joc-proves-final.md)
 - [Evidències gràfiques i interpretació](docs/evidencies-captures.md)
 - [Diari de sessions i incidències](docs/bitacora-final.md)
-- [Memòria i diari originals](documentaci_n_del_proyecto%20(1).md)
+- [Memòria i diari originals](documentaci_n_del_proyecto%20%281%29.md)
 - [Validació anterior i captures](docs/validacion.md)
 
 ## Documentació per servei

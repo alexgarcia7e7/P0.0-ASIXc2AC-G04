@@ -39,7 +39,7 @@ No s'assigna activitat al 08/12 sense constància de classe. No s'han inventat c
 La separació web, BBDD i FTP facilita manteniment i limita l'accés directe a MariaDB; la consolidació redueix nodes però concentra dependències. Els triggers aporten traçabilitat automàtica, no immutabilitat amb els permisos actuals. El backup diari millora la recuperació, però cal verificar integritat i còpia externa. La finalització del projecte requereix les evidències del joc de proves i la sincronització del codi real.
 
 ## Fonts internes
-[Diari i memòria originals](../documentaci_n_del_proyecto%20(1).md), [validació anterior](validacion.md), [historial Git](https://github.com/alexgarcia7e7/P0.0-ASIXc2AC-G04/commits/main/), documentació Sprint aportada per l'equip i resum tècnic final comunicat el 14/12/2026.
+[Diari i memòria originals](../documentaci_n_del_proyecto%20%281%29.md), [validació anterior](validacion.md), [historial Git](https://github.com/alexgarcia7e7/P0.0-ASIXc2AC-G04/commits/main/), documentació Sprint aportada per l'equip i resum tècnic final comunicat el 14/12/2026.
 
 ## Actualització a partir de captures
 

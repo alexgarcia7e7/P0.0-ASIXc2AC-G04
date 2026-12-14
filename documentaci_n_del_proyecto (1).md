@@ -1780,4 +1780,10 @@ Per completar el lliurament, cal incorporar les captures del joc de proves final
 - [Joc de proves](docs/joc-proves-final.md): automatització, contingència, monitorització, seguretat i registre de mesures.
 - [Guió de defensa](docs/defensa-projecte.md): demostració i preguntes tècniques.
 
+## 18. Tancament documental i guia de lliurament
 
+[Resum executiu](docs/resum-executiu.md), [inventari tècnic](docs/inventari-tecnic.md) i [guia de lliurament](docs/guia-lliurament.md). El diagrama següent representa la configuració de destinació comunicada, no una comprovació independent del desplegament.
+
+![Arquitectura de destinació NCC](docs/arquitectura-final.svg)
+
+La revisió final documental identifica les proves reals pendents, els fitxers històrics i els models de referència. No certifica el compliment de tots els SLO ni la restauració. La seguretat de credencials i la conciliació amb ProofHub requereixen actuació de l'equip.
