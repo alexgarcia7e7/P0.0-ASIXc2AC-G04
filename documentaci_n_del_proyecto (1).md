@@ -1773,9 +1773,6 @@ Per completar el lliurament, cal incorporar les captures del joc de proves final
 
 Les captures corroboren el funcionament parcial dels serveis, però no la migració definitiva de DNS i DHCP a gw-ncc ni una restauració correcta. La memòria manté l'arquitectura comunicada com a estat a verificar amb noves evidències. La captura de l'API no s'ha publicat perquè mostra una contrasenya en clar.
 
-## 16. Revisió de la rúbrica SP2 i pla de tancament
-
-La rúbrica M17 assigna RA1 10%, RA2 50%, RA3 20% i RA4 20%. Les valoracions visibles destaquen l'estudi de mercat i tecnologies, però indiquen mancances en planificació, rendiment/disponibilitat, seguiment i manuals. Per reforçar aquests apartats s'afegeixen els documents següents:
 
 - [Matriu de correspondència amb la rúbrica](docs/matriu-rubrica.md): criteris, pesos i evidències.
 - [Pla de projecte, recursos i logística](docs/pla-projecte.md): cronograma, capacitat proposada, inventari pendent i responsabilitats a confirmar.
