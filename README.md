@@ -39,3 +39,10 @@ Els resultats comunicats per l'equip es distingeixen de les proves pendents d'ev
 - [Pla de prevenció](docs/pla-prevencio.md)
 - [Fonts tècniques](docs/fonts-tecniques.md)
 - [Guió de defensa](docs/defensa-projecte.md)
+
+## Referències reproduïbles i proves textuals
+- [Models de configuració i codi](docs/referencia-laboratori.md)
+- [Proves detallades amb sortides orientatives](docs/proves-detallades.md)
+- [Monitorització](docs/monitoritzacio.md)
+- [Contingència](docs/procediments-contingencia.md)
+Els exemples no són resultats executats ni exportacions de les màquines.

@@ -68,3 +68,6 @@ No aplicar actualitzacions ni reinicis sense finestra acordada. Abans de substit
 4. SQL: ss -lntp, ufw status verbose, SHOW GRANTS i consulta de prova.
 5. FTP: systemctl status vsftpd, logs i prova de transferència.
 6. Recuperació: [procediment i diagnòstic E10](evidencies-captures.md#e10--intent-de-recuperació-0912).
+
+## Models de reconstrucció
+[Fitxers de referència de laboratori](referencia-laboratori.md), [monitorització](monitoritzacio.md) i [contingència](procediments-contingencia.md). No substituir configuracions reals per models sense revisar-los.

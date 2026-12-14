@@ -69,3 +69,6 @@ Proposta de mesurament cada 60 segons durant una finestra acordada: registrar da
 
 ### Fitxa d'execució
 ID prova / data i hora / node i client / configuració o commit / responsable real / comanda / resultat brut / valor mesurat / criteri / superada o fallida / captura / acció correctora / revalidació. Adjuntar la sortida al Git sense secrets.
+
+## Annex textual i automatització
+[Proves detallades i exemples de sortida](proves-detallades.md). [Script de comprovació HTTP i DNS](../scripts/test-bench.sh). Les sortides il·lustratives no són evidències d'execució. [Monitorització](monitoritzacio.md) i [contingència](procediments-contingencia.md).
