@@ -1488,7 +1488,7 @@ Des d'un client Windows de la LAN:
 Test-NetConnection -ComputerName 192.168.10.20 -Port 3306
 ```
 
-Resultat esperat al client: TcpTestSucceeded False. La captura del resultat final resta pendent d'incorporar.
+Resultat observat el 09/12: TcpTestSucceeded False des de 192.168.10.51 i PingSucceeded True. Vegeu [captura E07](docs/evidencies-captures.md#e07--bloqueig-mariadb-0912).
 
 ### 11.4. Estructura de l'auditoria
 
@@ -1642,7 +1642,7 @@ time (gunzip -c "$LATEST_BACKUP" | mariadb mvp_db)
 mariadb mvp_db -e 'SHOW TABLES; SHOW TRIGGERS; SELECT COUNT(*) FROM equipaments;'
 ```
 
-Segons el resultat comunicat per l'equip, la importació es va completar en menys de dos segons i es van comprovar els registres i triggers. Aquesta dada correspon al temps d'importació, no necessàriament al temps complet de recuperació de tot el servei. Cal conservar la sortida de time i la validació funcional posterior.
+La captura aportada posteriorment mostra que l'intent de restauració del 09/12 va fallar: ls retorna Permission denied i gzip no troba el fitxer. Els 0,039 s mesurats corresponen a l'intent fallit i no acrediten el RTO. Cal repetir la prova amb permisos adequats en un entorn aïllat. Vegeu [E10](docs/evidencies-captures.md#e10--intent-de-recuperació-0912).
 
 ### 13.5. Millores proposades
 
@@ -1665,10 +1665,10 @@ Aquestes millores no es presenten com a canvis ja desplegats. La documentació c
 | P03 | DNS directe i invers | Registre correcte i inferior a 50 ms | Pendent de mesura |
 | P04 | Negociació DHCP DORA | Discover–ACK inferior a 2 s | Pendent de mesura |
 | P05 | Consulta SQL | Connexió des de W-NCC i consulta inferior a 50 ms | Pendent de mesura |
-| P06 | Bloqueig MariaDB des de clients | TcpTestSucceeded False | Pendent de captura |
+| P06 | Bloqueig MariaDB des de clients | TcpTestSucceeded False | Acreditat des de Windows (.51), captura E07 |
 | P07 | Alta i baixa d'equipaments | Dos registres d'auditoria amb IP correcta | Funcionament comunicat; captura pendent |
 | P08 | Cron i còpia diària | Execució programada, còpia vàlida i log | Configuració comunicada |
-| P09 | Restauració de MariaDB | RTO inferior a 30 min, dades i triggers operatius | Importació inferior a 2 s comunicada |
+| P09 | Restauració de MariaDB | RTO inferior a 30 min, dades i triggers operatius | Intent fallit documentat; pendent repetir |
 | P10 | Transferència FTP | Pujada i baixada correctes; chroot | Evidència anterior; repetir si escau |
 | P11 | Persistència dels serveis | Serveis habilitats i actius als nodes corresponents | Evidència anterior; repetir |
 | P12 | NAT i sortida exterior | Client amb accés exterior a través del gateway | Pendent de captura |
@@ -1742,3 +1742,33 @@ Per completar el lliurament, cal incorporar les captures del joc de proves final
 - [Base de dades, auditoria i còpies](bbdd/auditoria-backup.md)
 - [Aplicació web definitiva](web/aplicacio-final.md)
 
+
+## 15. Annex d'evidències gràfiques
+
+[Índex complet i interpretació de les dotze captures](docs/evidencies-captures.md).
+
+### 15.1. Disseny inicial i evolució
+
+![Topologia inicial 07/10](router/img/2026-10-07-topologia-inicial.png)
+
+### 15.2. Validació de clients Windows (09/12)
+
+![Renovació DHCP: IP .51 i domini anterior](dhcp/img/2026-12-09-ipconfig-renew.png)
+
+![Resolució DNS de la zona anterior](dns/img/2026-12-09-nslookup-intranet.png)
+
+![Portal web operatiu per IP](web/img/2026-12-09-portal-equipaments.png)
+
+![Autenticació i llistat FTP](ftp/img/2026-12-09-llistat-ftp-windows.png)
+
+![Bloqueig del port 3306](docs/img/2026-12-09-bloqueig-port-3306.png)
+
+### 15.3. Còpies i contingència (09/12)
+
+![Script de còpia i retenció](bbdd/img/2026-12-09-script-backup.png)
+
+![Crontab i còpia de 256K](bbdd/img/2026-12-09-execucio-backup-cron.png)
+
+![Intent de restauració amb errors de permisos](bbdd/img/2026-12-09-restauracio-error-permisos.png)
+
+Les captures corroboren el funcionament parcial dels serveis, però no la migració definitiva de DNS i DHCP a gw-ncc ni una restauració correcta. La memòria manté l'arquitectura comunicada com a estat a verificar amb noves evidències. La captura de l'API no s'ha publicat perquè mostra una contrasenya en clar.

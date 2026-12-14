@@ -32,7 +32,7 @@ No s'assigna activitat al 08/12 sense constància de classe. No s'han inventat c
 | DHCP/DNS inconsistents | Corregir interfície i zones | Repetir proves A/PTR i DORA |
 | IP registrada era la del servidor web | Passar REMOTE_ADDR a @client_ip abans de les mutacions | Captura alta/baixa i consulta SQL |
 | Escriptura de fitxers protegits amb SSH | Utilitzar sudo tee quan calgui escriure com root | Revisar propietaris i permisos |
-| Recuperació de dades | Backup diari comprimit i prova de restauració | Importació <2 s comunicada; RTO complet pendent |
+| Recuperació de dades | Backup diari comprimit i prova de restauració | Intent fallit observat el 09/12; RTO pendent de repetir |
 | Git desactualitzat | Separar configuració final documentada de fitxers històrics | Exportar configuracions i codi reals sense secrets |
 
 ## Conclusions
@@ -40,3 +40,7 @@ La separació web, BBDD i FTP facilita manteniment i limita l'accés directe a M
 
 ## Fonts internes
 [Diari i memòria originals](../documentaci_n_del_proyecto%20(1).md), [validació anterior](validacion.md), [historial Git](https://github.com/alexgarcia7e7/P0.0-ASIXc2AC-G04/commits/main/), documentació Sprint aportada per l'equip i resum tècnic final comunicat el 14/12/2026.
+
+## Actualització a partir de captures
+
+El 24/11 hi ha evidència de l'edició d'api.php (exclosa de Git per credencial visible). El 09/12 es documenten renovació DHCP, DNS i FTP amb intranet.local, portal web, bloqueig de 3306 i backup de 256K. L'intent de restauració falla per permisos. Això acredita activitat en aquestes dates, no la data exacta de cada canvi de topologia. [Evidències](evidencies-captures.md).

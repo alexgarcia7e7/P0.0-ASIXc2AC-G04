@@ -16,6 +16,7 @@ LAN 192.168.10.0/24 · Domini ncc.cat · DHCP .100–.200.
 - [Manual tècnic i arquitectura final](docs/administracio.md)
 - [Manual funcional del client](docs/manual-client.md)
 - [Joc de proves final i RA1–RA4](docs/joc-proves-final.md)
+- [Evidències gràfiques i interpretació](docs/evidencies-captures.md)
 - [Diari de sessions i incidències](docs/bitacora-final.md)
 - [Memòria i diari originals](documentaci_n_del_proyecto%20(1).md)
 - [Validació anterior i captures](docs/validacion.md)

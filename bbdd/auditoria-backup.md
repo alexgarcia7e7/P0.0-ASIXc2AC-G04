@@ -40,4 +40,14 @@ set -o pipefail
 time (gunzip -c "$LATEST_BACKUP" | mariadb mvp_db)
 mariadb mvp_db -e 'SHOW TABLES; SHOW TRIGGERS; SELECT COUNT(*) FROM equipaments;'
 ```
-Resultat comunicat per l'equip: importació inferior a 2 segons; pendent incorporar captura i mesurar recuperació completa del servei (RTO objectiu <30 min). RPO nominal fins a 24 h si les còpies són correctes; no s'han acreditat binlogs ni còpia externa. Millores: pipefail, gzip -t, fitxer temporal abans de publicar la còpia i còpia fora del node.
+La captura del 09/12 mostra un intent fallit per permisos i fitxer no trobat. Els 0,039 s no acrediten cap restauració. Repetir com a root en entorn aïllat (RTO objectiu <30 min). RPO nominal fins a 24 h si les còpies són correctes; no s'han acreditat binlogs ni còpia externa. Millores: pipefail, gzip -t, fitxer temporal abans de publicar la còpia i còpia fora del node.
+
+## Captures del 09/12
+
+![Script](img/2026-12-09-script-backup.png)
+
+![Cron i fitxer de 256K](img/2026-12-09-execucio-backup-cron.png)
+
+![Intent fallit](img/2026-12-09-restauracio-error-permisos.png)
+
+[Interpretació i procediment de repetició](../docs/evidencies-captures.md#e10--intent-de-recuperació-0912).
