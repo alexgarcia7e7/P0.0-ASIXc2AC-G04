@@ -330,6 +330,8 @@ pam_service_name=vsftpd
 rsa_cert_file=/etc/ssl/certs/ssl-cert-snakeoil.pem
 rsa_private_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
 ssl_enable=NO
+La revisió final documental identifica les proves reals pendents, els fitxers històrics i els models de referència. No certifica el compliment de tots els SLO ni la restauració. La seguretat de credencials i la conciliació amb ProofHub requereixen actuació de l'equip.
+
 
 # Rango de puertos pasivos
 pasv_min_port=10000
@@ -1785,5 +1787,3 @@ Per completar el lliurament, cal incorporar les captures del joc de proves final
 [Resum executiu](docs/resum-executiu.md), [inventari tècnic](docs/inventari-tecnic.md) i [guia de lliurament](docs/guia-lliurament.md). El diagrama següent representa la configuració de destinació comunicada, no una comprovació independent del desplegament.
 
 ![Arquitectura de destinació NCC](docs/arquitectura-final.svg)
-
-La revisió final documental identifica les proves reals pendents, els fitxers històrics i els models de referència. No certifica el compliment de tots els SLO ni la restauració. La seguretat de credencials i la conciliació amb ProofHub requereixen actuació de l'equip.
